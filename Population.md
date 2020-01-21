@@ -1,47 +1,56 @@
 # Territory Population
 
-#Mandates / Task Revamp:
+## Agent Driven Procedural Generation
+The purpose of the population is to make the simulation agent-driven.
 
-**Done:**
-- Can robustly execute arbitrary tasks in a hierarchical manner
-- Can respond to interrupt events
-- Can 3D Pathfind using A* in the world and walk around autonomously
-- Can have animations associated with their tasks, which they must complete before executing the next task
+Each agent (also referred to as a "bot") acts individually through an intelligent task-queue system. This lets them interact with their world.
 
-**To-Do**:
-- Expand task library with more basic behavior elements.
-	- Tasks for: Skills/Crafts, Economy, Resources, Inventory, Fighting, Movement, Mandates, Communication, Memory, etc.
-- Implement a group structure with land-ownership rights
-- Add items for interaction, as well as storage of tasks and memories inside items
+Chaining primitive tasks together lets them generate more complex behaviors, through intelligent parameterization. This is part of the underlying task-queue system that dictates the bot's emergent behavior.
 
-##Additional World-Content
-Need to expand the content my bots can interact with...
+The task-queue system is explained in detail on my blog here: https://weigert.vsos.ethz.ch/2019/03/08/modular-memory-driven-task-bots/
 
-##Recap:
-State is an object of local metric and non-metric information
-Can be measured from any bots perspective at any time
-Contains quantities like position, time, object, botID, etc.
+The bots are considered memory drive, as in they store information about their previous interactions with their world to inform their future actions.
 
-Memory is an absolute, previously observed world state.
-Stored in an importance-sorted queue inside each bot
-Memories that are used more often rise in importance in their minds.
-Act as associations between things (locations, bots, objects, times)
-Can be shared between bots to spread information
--> I know where I left my axe
--> I know where I usually sleep
--> I know where I last saw somebody
--> etc.
+In this sense, they are intelligent little machine learning units that interact with the simulation in specific ways.
 
-Tasks are single-step operations.
-Tasks can contain sub-tasks.
-Tasks capture ALL possible behavior of bots.
-Tasks have parameters: State and Internal
--> State: An absolute, locally measured world-state
--> Internal: The bots parameters (viewDist, etc.)
-Tasks can query the memory to inform sub-tasks parameters intelligently.
+Bots of course need stimuli, or they won't have anything interesting to interact with. Interesting behavior requires an intelligent actor, as well as a variety of things to act upon!!
 
-##Task Management Tasks
-The system is robust, but bots need a wider range of possible behavior.
+## Tasks-Queue System
+
+### States
+Parameterization occurs with the generalized state object.
+
+This specifies not only targets, but represents a generalized world state.
+
+This is also what they store in their memory.
+
+The state is measured from a bots perspective using their sensory capabilities, therefore always representing local and imperfect information (no actor has global information).
+
+States contain information such as time, other agents, what they were doing, an object they were holding, where they were, etc.
+
+### Memories
+
+Memories are stored inside a priority queue for each bot.
+
+Memories store a recall score, so memories that are used more often retain their position in the queue.
+
+The bots have a maximum queue size, so the oldest or least important memories are forgotten.
+
+Memories containing a state vector thereby act as association between different aspects of an experience they had at the time of recording in their mind.
+
+### Features
+- Primitive Tasks for building complexity
+- Response to Interrupts (interrupt flag setting)
+- 3D Pathfinding (including approximate pathfinding, this is important!)
+- Tasks can be associated with animations
+- Tasks can be associated with sounds upon execution
+
+### Tasks
+
+Tasks are single-step operations, that can contain a queue of sub-tasks. Tasks are executed by completing the subqueue first (and thereby diving down recursively). A task is completed when its subqueue is emptied.
+
+To-Do: List all tasks that have been implemented
+Also list tasks that have not yet been implemented!
 
 Bots need to be able to:
 -> Prioritize Tasks
@@ -49,29 +58,18 @@ Bots need to be able to:
 -> Stop tasks upon events
 -> Restart tasks
 
-All of this should ideally be done using tasks, so we don't need more system overhead. To do this, bots are given a stack of tasks called "mandates". These are tasks they are "supposed" to do. Now they need to decide whether to do them, and how.
+This will be implemented with an intelligent task self-allocation scheme. Currently bots are simply allocated tasks, and thereby don't make decisions at all! I already have an idea for how this will work, but until I have implemented a successful test I will hold of on writing it here. This will probably be my next big blog article.
 
-When a bots current task is empty, it is set to "decide", that takes a look at existing mandates and does some manipulations.
+#### Not Yet Implemented:
+- Skills / Crafts related Tasks
+- Economy Related Task
+- Resource Management Related Tasks
+- Inventory Management Tasks
+- Combat Related Tasks
+- Specific Movement Related Tasks (Crawling / Climbing / Swimming / etc.)
+- Communication Related Tasks
+- Memory Related Tasks
 
-- Task::decide
-
-Loop through mandates:
--> If the mandate is inappropriate, we delete it.
--> Under certain circumstances, we delegate it.
--> The most appropriate mandate is put into our current task.
-  -> Important is for example time of day, or the bots hunger and stuff.
-  -> Somehow we need a method to generate a score
--> If it should not be repeated, it is also removed from the list.
--> Continue
-
-If an interrupt flag is set, we do a "listen", "think" and "decide" task all at once.
-
-If a bot has no mandates, then it does an "interpret" task.
-
-- Task::interpret
-
-Interpret generates mandates from group membership / ownership.
-Interpret can also generate tasks from objects!!
 
 Here are some new task ideas:
 -> Make sure they are properly parametrized, so that we avoid duplicate stuff.
@@ -151,22 +149,15 @@ Task::retrieve - Get a certain quantity of a certain object?
 -> Farming
 -> Smithing
 
+All new tasks should be generalized and parameterized, so they can be used to generate more complex behavior. Alternatively, they can themselves be constructed purely from primitive tasks.
 
--> Make a construction task,
-where a blueprint is created, and somehow a construct cost estimate is generated.
-Then, the required resources somehow need to be found.
-If they are, then you can queue up a bunch of "place" tasks, which will be done in order by walking
-nearby and then placing the object.
+## Group Structure
+- Implement a group structure with land-ownership rights
+- Group Internal Structure of Bots (members)
+- Groups have purposes and can generate goals for the member bots
 
+## Other Fun Stuff
 
-## More Systems:
--> Land Management by Groups?
--> How would warfare work?
--> How would you hire a whole group to do a specific task?
--> Because if you can delegate a single task to a large group, you get lots of potential.
-  -> Example: Everyone collect wood
-  -> Example: Everyone attack this guy
-  ->
 -> Books and Reading / Artifacts
   -> Can share information as well as mandate group creation with certain goals
     -> Example: The revolutionary communist rock (recruit everyone to kill a certain group)
@@ -193,9 +184,3 @@ Higher Level:
 -> Or look for someone they heard about in association with something and ask them
 -> This requires high-level tasks with recursive structures
   -> Research
-
-Problems:
-How does the bot have "experience"?
-It will only have experience if it tracks its effect on the world I surmise.
-What if State additionally stores a task name?
-Bots only have experience about the world state, but can't predict what will happen. They just do.
