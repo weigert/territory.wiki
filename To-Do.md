@@ -24,6 +24,12 @@ Bots:
   - Standardized animation set
 - Decision making process for bots
 - Improved primitive task set
+- Property set for bots
+  - Age and Appearance
+  - Abilities / Stats?
+  - Quantification systems?
+  - Preferences?
+  - Health System
 - Group structure
   - Probably based on an oriented graph
 - Add some animals to populate the world
