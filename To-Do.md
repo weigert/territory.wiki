@@ -2,6 +2,9 @@ Engine:
 - System for off-screen (off-load) simulation
   - Use an alternative model for everything? i.e. rewrite all features in a low-res system?
   - Or find a better way to systematically simulate the world piece-wise?
+- Optimizations
+  - Merge all character and item sprites to a single VBO
+  - Implement Frustrum Culling
 
 World-Gen:
 - Improved height-map realism
